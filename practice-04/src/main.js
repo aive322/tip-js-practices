@@ -73,6 +73,8 @@ if (loaded.source === "storage") {
 
 const VALID_FILTERS = ["all", "pending", "completed"];
 
+// Перерисовывает экран: показывает задачи под выбранный фильтр, счётчики, надпись «задач нет»
+// и подсвечивает кнопку активного фильтра.
 // Отрисовка из ПР3: полный массив + фильтр -> видимая выборка -> DOM.
 // localStorage здесь не читается и не записывается: сохранение выполняют
 // только обработчики успешных операций.
@@ -90,6 +92,7 @@ function renderApp() {
   }
 }
 
+// Убирает ошибку у одного поля формы: красную отметку и текст ошибки под полем.
 function clearFieldError(name) {
   const input = elements.form.elements.namedItem(name);
   const message = elements.form.querySelector(`[data-error-for="${name}"]`);
@@ -100,11 +103,14 @@ function clearFieldError(name) {
   if (message) message.textContent = "";
 }
 
+// Убирает ошибки у всех трёх полей формы (id, title, priority) и общее сообщение формы.
 function clearFormErrors() {
   for (const name of ["id", "title", "priority"]) clearFieldError(name);
   elements.formMessage.textContent = "";
 }
 
+// Показывает ошибки проверки формы: стирает старые, у каждого неверного поля ставит
+// красную отметку и пишет текст ошибки под ним.
 function showFormErrors(errors) {
   clearFormErrors();
   for (const [name, text] of Object.entries(errors)) {
@@ -119,6 +125,8 @@ function showFormErrors(errors) {
   elements.form.reportValidity();
 }
 
+// Переключает форму между двумя режимами. Без id — «Добавить»: поля пустые, id можно вводить.
+// С id — «Редактировать»: поля заполнены данными задачи, id заблокирован.
 // Одна форма, два режима: editingId === null — создание, иначе — редактирование.
 // Режим живёт только в памяти страницы и в localStorage не попадает.
 function setFormMode(id = null) {
@@ -158,6 +166,8 @@ function setFormMode(id = null) {
   elements.titleInput.focus();
 }
 
+// Сохраняет текущий список задач в localStorage, показывает статус сохранения (или ошибку)
+// и перерисовывает экран. Вызывается после каждого удачного изменения.
 function persistCurrentTasks(successMessage) {
   const saved = saveTasks(window.localStorage, storageKey, currentTasks);
   elements.storageStatus.classList.toggle("is-warning", !saved.ok);
@@ -169,6 +179,7 @@ function persistCurrentTasks(successMessage) {
   return saved;
 }
 
+// Возвращает курсор на кнопку, которую только что нажали: после перерисовки страница «забывает» фокус.
 // Готовая вспомогательная функция из логики ПР3. После полной перерисовки
 // возвращает фокус на действие той же задачи либо на активный фильтр.
 function restoreTaskFocus(id, action) {
@@ -179,6 +190,8 @@ function restoreTaskFocus(id, action) {
   (actionButton ?? filterButton)?.focus();
 }
 
+// Отправка формы: проверяет введённые данные, добавляет или изменяет задачу
+// и сохраняет обновлённый список в localStorage.
 function handleFormSubmit(event) {
   // Отменяем стандартную отправку: страница не перезагружается, данные остаются у нас.
   event.preventDefault();
@@ -219,6 +232,8 @@ function handleFormSubmit(event) {
   persistCurrentTasks(isEditing ? `Задача ${id} изменена.` : `Задача ${id} добавлена.`);
 }
 
+// Клики по списку задач (один обработчик на весь список): находит нажатую кнопку и id задачи,
+// затем открывает задачу на редактирование, переключает статус или удаляет её.
 // Делегирование из ПР3: один обработчик на списке, три действия.
 function handleTaskListClick(event) {
   if (!(event.target instanceof Element)) return;
@@ -274,6 +289,8 @@ function handleTaskListClick(event) {
   restoreTaskFocus(id, action);
 }
 
+// Клики по кнопкам «Все / В работе / Выполненные»: запоминает выбранный фильтр и перерисовывает экран.
+// Фильтр в localStorage не сохраняется — это способ показа, а не данные.
 function handleFilterClick(event) {
   if (!(event.target instanceof Element)) return;
 
@@ -289,6 +306,8 @@ function handleFilterClick(event) {
   renderApp();
 }
 
+// Кнопка сброса: удаляет из localStorage только ключ этого набора, возвращает исходные задачи
+// и фильтр «Все». Исходный набор обратно в хранилище не записывается.
 function handleResetClick() {
   // Удаляется только ключ текущего набора; localStorage.clear() не используется.
   const removed = removeSavedTasks(window.localStorage, storageKey);
