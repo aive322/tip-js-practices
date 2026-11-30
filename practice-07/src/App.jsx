@@ -74,14 +74,16 @@ export default function App() {
       <p>ПР7: данные в памяти. Обновление страницы восстанавливает исходный набор.</p>
       <p role="status" className="notice">{notice}</p>
       <TaskStats stats={stats} />
-      <TaskFilters filters={filters} categories={categories} onChange={setFilters} />
-      <TaskForm
-        key={editingId ?? 'new'}
-        categories={categories}
-        initialTask={editingTask}
-        onSave={handleSave}
-        onCancel={handleCancelEdit}
-      />
+      <div className="task-controls">
+        <TaskFilters filters={filters} categories={categories} onChange={setFilters} />
+        <TaskForm
+          key={editingId ?? 'new'}
+          categories={categories}
+          initialTask={editingTask}
+          onSave={handleSave}
+          onCancel={handleCancelEdit}
+        />
+      </div>
       <TaskList
         tasks={visibleTasks}
         categories={categories}

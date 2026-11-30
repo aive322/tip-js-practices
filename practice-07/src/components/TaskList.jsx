@@ -6,6 +6,7 @@ export default function TaskList({
   tasks,
   categories,
   totalCount = tasks.length,
+  readOnly = false,
   onToggle,
   onEdit,
   onDelete,
@@ -17,11 +18,12 @@ export default function TaskList({
       <h2>Задачи</h2>
       <p role="status">Найдено: <strong data-testid="found-count">{tasks.length}</strong></p>
       {tasks.length === 0 ? (
-        <p className="empty">
-          {totalCount === 0
-            ? 'Задач пока нет. Добавьте первую в форме выше.'
-            : 'По выбранным условиям задач не найдено. Измените фильтры или сбросьте их.'}
-        </p>
+        <div className="empty">
+          <p>Список задач пуст</p>
+          {totalCount > 0 && (
+            <p>По выбранным условиям задач не найдено. Измените фильтры или сбросьте их.</p>
+          )}
+        </div>
       ) : (
         <ul>
           {tasks.map(task => (
@@ -29,6 +31,7 @@ export default function TaskList({
               key={task.id}
               task={task}
               categoryName={categoryNames.get(task.categoryId) ?? 'Без категории'}
+              readOnly={readOnly}
               onToggle={onToggle}
               onEdit={onEdit}
               onDelete={onDelete}

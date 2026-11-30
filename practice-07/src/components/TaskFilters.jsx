@@ -1,4 +1,9 @@
 const EMPTY_FILTERS = { q: '', completed: '', priority: '', categoryId: '' };
+const STATUS_OPTIONS = [
+  { value: '', label: 'Все' },
+  { value: 'false', label: 'В работе' },
+  { value: 'true', label: 'Завершенные' },
+];
 
 // Все четыре поля управляемые: значение берётся из props, изменения уходят наверх через onChange.
 export default function TaskFilters({ filters, categories, onChange }) {
@@ -17,12 +22,19 @@ export default function TaskFilters({ filters, categories, onChange }) {
         placeholder="Фрагмент названия"
       />
 
-      <label htmlFor="filter-completed">Статус</label>
-      <select id="filter-completed" value={filters.completed} onChange={update('completed')}>
-        <option value="">Все</option>
-        <option value="false">В работе</option>
-        <option value="true">Выполненные</option>
-      </select>
+      <span className="filter-label" id="filter-completed">Статус</span>
+      <div className="actions status-filters" role="group" aria-labelledby="filter-completed">
+        {STATUS_OPTIONS.map(({ value, label }) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={filters.completed === value}
+            onClick={() => onChange({ ...filters, completed: value })}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
       <label htmlFor="filter-priority">Приоритет</label>
       <select id="filter-priority" value={filters.priority} onChange={update('priority')}>
