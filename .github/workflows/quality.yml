@@ -1,0 +1,51 @@
+name: Quality
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  release-check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: practice-14
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: tip_tasks_test
+          POSTGRES_USER: tip_app
+          POSTGRES_PASSWORD: tip_ci_local
+        options: >-
+          --health-cmd "pg_isready -U tip_app -d tip_tasks_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+        ports:
+          - 5432:5432
+    env:
+      DATABASE_URL: postgresql://tip_app:tip_ci_local@127.0.0.1:5432/tip_tasks_test
+      POSTGRES_PASSWORD: tip_ci_local
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: practice-14/package-lock.json
+      - run: npm ci
+      - run: npm run release:check
+      - name: Проверка Docker Compose
+        run: |
+          docker compose up --build --wait --wait-timeout 180
+          docker ps --filter label=com.docker.compose.project=practice-14
+          curl --fail-with-body --silent --show-error http://localhost:5505/api/health
+          printf '\n'
+          docker compose logs --no-color api
+      - name: Остановка контейнеров
+        if: always()
+        run: docker compose down --volumes
